@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vecchi Marina Development Corporation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Playfair:opsz,wght@5..1200,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.css">
+<style>
+  :root {
+    /* Figma: 1440 frame, 20px outer margin, 20px gutter, 12 columns */
+    --max: 1920px;
+    --margin: clamp(12px, 1.4vw, 20px);
+    --gutter: clamp(12px, 1.4vw, 20px);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #fff; color: #000; }
+  img { display: block; max-width: 100%; max-height: 100dvh }
+
+  /* Hero — full viewport */
+  .hero {
+    position: relative;
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+  }
+  .hero > img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .logo-card {
+    position: relative;
+    background: #fff;
+    padding: 10px;
+    width: min(580px, calc(100% - 2 * var(--margin)));
+  }
+  .logo-card__inner {
+    border: 1px solid #000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 26px;
+    padding: 39px 24px;
+    text-align: center;
+  }
+  .logo-card__inner img { width: 32px; height: 20px; }
+
+  /* Load animation — image eases out of a slight zoom, card opens from its center on all edges */
+  @keyframes settle  { from { transform: scale(1.08); } to { transform: scale(1); } }
+  @keyframes open    { from { clip-path: inset(50%); } to { clip-path: inset(0); } }
+  @keyframes fade-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .hero > img { animation: settle 2s cubic-bezier(.16,1,.3,1) both; }
+  .logo-card { animation: open .6s cubic-bezier(.16,1,.3,1) both; }
+  .logo-card__inner > * { animation: fade-up .6s cubic-bezier(.16,1,.3,1) both; }
+  .logo-card__inner > :nth-child(1) { animation-delay: .3s; }
+  .logo-card__inner > :nth-child(2) { animation-delay: .37s; }
+  .logo-card__inner > :nth-child(3) { animation-delay: .44s; }
+  @media (prefers-reduced-motion: reduce) {
+    .hero > img, .logo-card, .logo-card__inner > * { animation: none; }
+  }
+  .logo-card h1 {
+    font: 600 40px/1 "Playfair Display", serif;
+    text-transform: uppercase;
+  }
+  .logo-card p {
+    font: 500 20px/normal "Playfair", "Playfair Display", serif;
+  }
+
+  /* 12-column gallery —  */
+  /* Figma layout: 1400px content (20px margins on 1440), 12 cols, 20px gutter.
+     Vertical spacing is in cqw so the whitespace scales with the width, like the frame does. */
+  .gallery {
+    container-type: inline-size;
+    max-width: var(--max);
+    margin: 0 auto;
+    padding: 0 var(--margin);
+  }
+  .gallery::before, .gallery::after { content: ""; display: block; }
+  .gallery::before { height: 10.5cqw; }
+  .gallery::after  { height: 19.3cqw; }
+  .block {
+    --space: 0;
+    width: 100%;
+    margin: var(--space) auto 0;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--gutter);
+  }
+  .tile { position: relative; overflow: hidden; background: #e7e3da; min-height: 0; }
+  .tile img, .tile video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+  /* Single images keep their Figma ratio (--tr = w/h) and are never taller than the viewport:
+     they get narrower instead, and stay centered. */
+  .half, .wide {
+    aspect-ratio: var(--tr);
+    width: min(100%, calc(100vh * var(--tr)));
+    width: min(100%, calc(100svh * var(--tr)));
+  }
+  .half { --tr: 690 / 916; grid-column: span 6; justify-self: end; }
+  .half:nth-child(even) { justify-self: start; }   /* pairs hug the center line */
+  .wide { --tr: 1400 / 785; grid-column: 1 / -1; justify-self: center; }
+
+  /* 8 / 4 split: the composition is as tall as the big image, so cap it as a whole */
+  .grid-split {
+    --r: 1400 / 1230;
+    aspect-ratio: var(--r);
+    /* same width as the 2x2: two capped half-images plus the gutter */
+    width: min(100%, calc(200vh * 690 / 916 + var(--gutter)));
+    width: min(100%, calc(200svh * 690 / 916 + var(--gutter)));
+    grid-template-rows: 1fr 1fr;
+  }
+  .grid-split .tile img { max-height: none; }   /* exception: may exceed 100vh, ratio stays */
+  .big   { grid-column: span 8; grid-row: span 2; }
+  .small { grid-column: span 4; }
+
+  /* Mobile: single column, ratios kept. Split keeps the big image on top, smalls side by side. */
+  @media (max-width: 700px) {
+    .grid-2x2 { grid-template-rows: none; }
+    .half, .half:nth-child(even) { grid-column: 1 / -1; justify-self: center; }
+    .grid-split { aspect-ratio: auto; width: 100%; grid-template-rows: none; }
+    .big   { grid-column: 1 / -1; grid-row: auto; aspect-ratio: 927 / 1230; }
+    .small { grid-column: span 6; aspect-ratio: 450 / 605.5; }
+  }
+  @media (max-width: 560px) {
+    .logo-card__inner { padding: 28px 16px; gap: 20px; }
+    .logo-card h1 { font-size: 34px; }
+    .logo-card p { font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <img src="images/hero.png" alt="Aerial view of the Vecchi marina and coastline">
+  <div class="logo-card">
+    <div class="logo-card__inner">
+      <img src="logo.svg" alt="">
+      <h1>Marina Development Corporation</h1>
+      <p>EMME x ACPV</p>
+    </div>
+  </div>
+</header>
+
+<main class="gallery">
+  <div class="block grid-2x2">
+    <div class="tile half"><img src="images/sunlight/ACPV_BDF_MAIN_D702.jpg" alt="" loading="lazy"></div>
+    <div class="tile half"><img src="images/sunlight/ACPV_BDF_D300.jpg" alt="" loading="lazy"></div>
+    <div class="tile half"><video src="videos/Plants_moving.mp4" poster="images/flowers.png" autoplay muted loop playsinline preload="auto"></video></div>
+    <div class="tile half"><video src="videos/Water_moving.mp4" poster="images/marina.png" autoplay muted loop playsinline preload="auto"></video></div>
+  </div>
+
+  <div class="block" style="--space: 10.5cqw">
+    <div class="tile wide"><img src="images/sailboat.png" alt="" loading="lazy"></div>
+  </div>
+
+  <div class="block grid-split" style="--r: 1400 / 1230; --space: 13.8cqw">
+    <div class="tile big"><img src="images/sunset/D902.jpg" alt="" loading="lazy"></div>
+    <div class="tile small"><img src="images/sunset/D901.jpg" alt="" loading="lazy"></div>
+    <div class="tile small"><img src="images/sunset/ACPV_BDF_D405.jpg" alt="" loading="lazy"></div>
+  </div>
+
+  <div class="block" style="--space: 13.9cqw">
+    <div class="tile half"><video src="videos/Party_moving.mp4" poster="images/couple.png" autoplay muted loop playsinline preload="auto"></video></div>
+    <div class="tile half"><img src="images/sunset/ACPV_BDF_d301.jpg" alt="" loading="lazy"></div>
+  </div>
+
+  <div class="block" style="--space: 14.6cqw">
+    <div class="tile wide"><img src="images/render.png" alt="" loading="lazy"></div>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
+<script>
+  const lenis = new Lenis({ lerp: 0.1, smoothWheel: true });
+  function raf(t) { lenis.raf(t); requestAnimationFrame(raf); }
+  requestAnimationFrame(raf);
+</script>
+
+</body>
+</html>
