@@ -28,7 +28,7 @@
     display: grid;
     place-items: center;
   }
-  .hero > img {
+  .hero > img, .hero > video {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -56,14 +56,14 @@
   @keyframes settle  { from { transform: scale(1.08); } to { transform: scale(1); } }
   @keyframes open    { from { clip-path: inset(50%); } to { clip-path: inset(0); } }
   @keyframes fade-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-  .hero > img { animation: settle 2s cubic-bezier(.16,1,.3,1) both; }
+  .hero > img, .hero > video { animation: settle 2s cubic-bezier(.16,1,.3,1) both; }
   .logo-card { animation: open .6s cubic-bezier(.16,1,.3,1) both; }
   .logo-card__inner > * { animation: fade-up .6s cubic-bezier(.16,1,.3,1) both; }
   .logo-card__inner > :nth-child(1) { animation-delay: .3s; }
   .logo-card__inner > :nth-child(2) { animation-delay: .37s; }
   .logo-card__inner > :nth-child(3) { animation-delay: .44s; }
   @media (prefers-reduced-motion: reduce) {
-    .hero > img, .logo-card, .logo-card__inner > * { animation: none; }
+    .hero > img, .hero > video, .logo-card, .logo-card__inner > * { animation: none; }
   }
   .logo-card h1 {
     font: 600 40px/1 "Playfair Display", serif;
@@ -82,6 +82,8 @@
     margin: 0 auto;
     padding: 0 var(--margin);
   }
+  /* Width of a 50-50 row: two 3:4 images capped at 100vh, plus the gutter. Full-width blocks match it. */
+  .gallery { --row-w: min(100%, calc(200vh * 690 / 916 + var(--gutter))); --row-w: min(100%, calc(200svh * 690 / 916 + var(--gutter))); }
   .gallery::before, .gallery::after { content: ""; display: block; }
   .gallery::before { height: 10.5cqw; }
   .gallery::after  { height: 19.3cqw; }
@@ -94,7 +96,7 @@
     gap: var(--gutter);
   }
   .tile { position: relative; overflow: hidden; background: #e7e3da; min-height: 0; }
-  .tile img, .tile video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .tile img, .tile video { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; object-fit: cover; }
 
   /* Single images keep their Figma ratio (--tr = w/h) and are never taller than the viewport:
      they get narrower instead, and stay centered. */
@@ -107,16 +109,21 @@
   .half:nth-child(even) { justify-self: start; }   /* pairs hug the center line */
   .wide { --tr: 1400 / 785; grid-column: 1 / -1; justify-self: center; }
 
+  /* Full row: own aspect ratio (--tr), as wide as a 50-50 row, may be taller than 100vh */
+  .full { --tr: 1; grid-column: 1 / -1; justify-self: center; width: var(--row-w); aspect-ratio: var(--tr); }
+
+  /* Square image next to a 3:4 image, same height, both ratios kept */
+  .duo { grid-template-columns: 1fr 0.75fr; width: var(--row-w); }
+  .duo .tile { grid-column: auto; }
+  .duo .tile:first-child { aspect-ratio: 1; }
+
   /* 8 / 4 split: the composition is as tall as the big image, so cap it as a whole */
   .grid-split {
     --r: 1400 / 1230;
     aspect-ratio: var(--r);
-    /* same width as the 2x2: two capped half-images plus the gutter */
-    width: min(100%, calc(200vh * 690 / 916 + var(--gutter)));
-    width: min(100%, calc(200svh * 690 / 916 + var(--gutter)));
+    width: var(--row-w);
     grid-template-rows: 1fr 1fr;
   }
-  .grid-split .tile img { max-height: none; }   /* exception: may exceed 100vh, ratio stays */
   .big   { grid-column: span 8; grid-row: span 2; }
   .small { grid-column: span 4; }
 
@@ -138,41 +145,68 @@
 <body>
 
 <header class="hero">
-  <img src="images/hero.png" alt="Aerial view of the Vecchi marina and coastline">
+  <video src="images/New/Ocean_video.mp4" poster="images/hero.png" autoplay muted loop playsinline preload="auto"></video>
   <div class="logo-card">
     <div class="logo-card__inner">
       <img src="logo.svg" alt="">
       <h1>Marina Development Corporation</h1>
-      <p>EMME x ACPV</p>
+      <p>EMME presentation for ACPV</p>
     </div>
   </div>
 </header>
 
 <main class="gallery">
-  <div class="block grid-2x2">
-    <div class="tile half"><img src="images/sunlight/ACPV_BDF_MAIN_D702.jpg" alt="" loading="lazy"></div>
-    <div class="tile half"><img src="images/sunlight/ACPV_BDF_D300.jpg" alt="" loading="lazy"></div>
-    <div class="tile half"><video src="videos/Plants_moving.mp4" poster="images/flowers.png" autoplay muted loop playsinline preload="auto"></video></div>
-    <div class="tile half"><video src="videos/Water_moving.mp4" poster="images/marina.png" autoplay muted loop playsinline preload="auto"></video></div>
+  <!-- 1: 50-50 -->
+  <div class="block">
+    <div class="tile half"><img src="images/New/ACPV_BDF_MAIN_D700_crop.jpg" alt="" loading="lazy"></div>
+    <div class="tile half"><video src="images/New/Water_moving.mp4" autoplay muted loop playsinline preload="auto"></video></div>
   </div>
 
-  <div class="block" style="--space: 10.5cqw">
-    <div class="tile wide"><img src="images/sailboat.png" alt="" loading="lazy"></div>
+  <!-- 2: full, square -->
+  <div class="block" style="--space: 13.5cqw">
+    <div class="tile full" style="--tr: 1 / 1"><img src="images/New/ACPV_BDF_D101.jpg" alt="" loading="lazy"></div>
   </div>
 
-  <div class="block grid-split" style="--r: 1400 / 1230; --space: 13.8cqw">
-    <div class="tile big"><img src="images/sunset/D902.jpg" alt="" loading="lazy"></div>
-    <div class="tile small"><img src="images/sunset/D901.jpg" alt="" loading="lazy"></div>
-    <div class="tile small"><img src="images/sunset/ACPV_BDF_D405.jpg" alt="" loading="lazy"></div>
+  <!-- 3: 50-50 -->
+  <div class="block" style="--space: 13.5cqw">
+    <div class="tile half"><img src="images/New/ACPV_BDF_D450.jpg" alt="" loading="lazy"></div>
+    <div class="tile half"><img src="images/New/ACPV_BDF_MAIN_D702.jpg" alt="" loading="lazy"></div>
   </div>
 
-  <div class="block" style="--space: 13.9cqw">
-    <div class="tile half"><video src="videos/Party_moving.mp4" poster="images/couple.png" autoplay muted loop playsinline preload="auto"></video></div>
-    <div class="tile half"><img src="images/sunset/ACPV_BDF_d301.jpg" alt="" loading="lazy"></div>
+  <!-- 4: full, 3:2 -->
+  <div class="block" style="--space: 13.5cqw">
+    <div class="tile full" style="--tr: 3 / 2"><img src="images/New/ACPV_BDF_D601.jpg" alt="" loading="lazy"></div>
   </div>
 
-  <div class="block" style="--space: 14.6cqw">
-    <div class="tile wide"><img src="images/render.png" alt="" loading="lazy"></div>
+  <!-- 5: full, square -->
+  <div class="block" style="--space: 13.5cqw">
+    <div class="tile full" style="--tr: 1 / 1"><img src="images/New/ACPV_BDF_D405.jpg" alt="" loading="lazy"></div>
+  </div>
+
+  <!-- 6: 8/4 split -->
+  <div class="block grid-split" style="--r: 1400 / 1230; --space: 13.5cqw">
+    <div class="tile big"><img src="images/New/ACPV_BDF_D300.jpg" alt="" loading="lazy"></div>
+    <div class="tile small"><img src="images/New/D903.jpg" alt="" loading="lazy"></div>
+    <div class="tile small"><img src="images/New/D902.jpg" alt="" loading="lazy"></div>
+  </div>
+
+  <!-- 7: square + 3:4, same height -->
+  <div class="block duo" style="--space: 13.5cqw">
+    <div class="tile"><img src="images/New/ACPV_BDF_D102.jpg" alt="" loading="lazy"></div>
+    <div class="tile"><img src="images/New/ACPV_BDF_MAIN_D701.jpg" alt="" loading="lazy"></div>
+  </div>
+
+  <!-- 8: 8/4 split with videos -->
+  <div class="block grid-split" style="--r: 1400 / 1230; --space: 13.5cqw">
+    <div class="tile big"><img src="images/New/ACPV_BDF_d301.jpg" alt="" loading="lazy"></div>
+    <div class="tile small"><video src="images/New/Plants_moving.mp4" autoplay muted loop playsinline preload="auto"></video></div>
+    <div class="tile small"><video src="images/New/Party_moving.mp4" autoplay muted loop playsinline preload="auto"></video></div>
+  </div>
+
+  <!-- 9: 50-50 -->
+  <div class="block" style="--space: 13.5cqw">
+    <div class="tile half"><img src="images/New/ACPV_BDF_D405A.jpg" alt="" loading="lazy"></div>
+    <div class="tile half"><img src="images/New/D901.jpg" alt="" loading="lazy"></div>
   </div>
 </main>
 
